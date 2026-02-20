@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+}
+
+.card{
+    width:400px;
+    padding:40px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(15px);
+    -webkit-backdrop-filter:blur(15px);
+    box-shadow:0 20px 40px rgba(0,0,0,0.4);
+    color:white;
+    text-align:center;
+}
+
+h1{
+    margin-bottom:35px;
+    font-weight:550;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:12px 0;
+    border:none;
+    border-radius:10px;
+    outline:none;
+    font-size:15px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    background:linear-gradient(90deg,#00c6ff,#0072ff);
+    color:white;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.progress-container{
+    width:100%;
+    height:12px;
+    background:rgba(255,255,255,0.2);
+    border-radius:10px;
+    margin-top:20px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#00ff87,#60efff);
+    transition:0.5s;
+}
+
+.result{
+    margin-top:20px;
+    font-size:15px;
+    font-weight:500;
+}
+
+</style>
+
+</head>
+<body>
+<div class="card">
+<h2>Jay's Attendance Tracker</h2>
+
+<input type="number" id="total" placeholder="Total Lectures Conducted">
+<input type="number" id="attended" placeholder="Lectures Attended">
+
+<button onclick="calculate()">Check Attendance</button>
+
+<div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="result" id="output"></div>
+
+</div>
+
+<script>
+
+function calculate(){
+
+let total = parseInt(document.getElementById("total").value);
+let attended = parseInt(document.getElementById("attended").value);
+
+if(!total || attended<0 || attended>total){
+    document.getElementById("output").innerHTML="Enter valid numbers!";
+    return;
+}
+
+let percentage = (attended/total)*100;
+let safePercentage = Math.min(percentage,100);
+
+document.getElementById("progressBar").style.width = safePercentage + "%";
+
+let result = "Attendance: " + percentage.toFixed(2) + "%<br><br>";
+
+if(percentage < 75){
+
+    let need = Math.ceil((0.75*total - attended)/0.25);
+
+    let daysRequired = Math.ceil(need / 4);
+
+    let today = new Date();
+    let targetDate = new Date();
+    targetDate.setDate(today.getDate() + daysRequired);
+
+    let options = { day: 'numeric', month: 'long', year: 'numeric' };
+    let formattedDate = targetDate.toLocaleDateString('en-IN', options);
+
+    result += "⚠ You must attend " + need + " more lectures.<br>";
+    result += "📅 You will reach 75% around: <b>" + formattedDate + "</b>";
+}
+else{
+
+    let skip = Math.floor((attended/0.75) - total);
+    result += "🔥 You can skip " + skip + " lectures safely.";
+}
+
+document.getElementById("output").innerHTML = result;
+
+}
+
+</script>
+
+</body>
+</html>
